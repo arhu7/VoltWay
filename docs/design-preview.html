@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Voltway – Design Preview v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#F7F7F4; --surface:#FFFFFF; --sunk:#EFEFEA; --ink:#16181A; --ink2:#3A3D40; --muted:#6E7276; --faint:#9A9D9F;
+  --line:#E6E5E0; --line2:#D9D8D2;
+  --accent:#FF5B1F; --accentSoft:#FFEDE5;
+  --ok:#2F9E62; --warn:#C98A0B; --bad:#D9443A;
+  --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:#D8D8D2;font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono);font-feature-settings:"zero" 1}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.switcher{position:sticky;top:0;z-index:50;display:flex;gap:4px;justify-content:center;padding:10px;background:#16181A}
+.switcher button{font-size:12px;padding:6px 12px;border-radius:6px;color:#A9ACAE}
+.switcher button.on{background:#2A2D30;color:#fff}
+
+.screen{width:1440px;height:960px;margin:24px auto;background:var(--bg);display:none;grid-template-columns:232px 1fr;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.12)}
+.screen.on{display:grid}
+
+.side{border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:24px;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.brand .m{width:26px;height:26px;border-radius:6px;background:var(--ink);display:grid;place-items:center;color:var(--accent)}
+.navg{display:flex;flex-direction:column;gap:2px}
+.navg .cap{font-size:11px;color:var(--faint);padding:0 10px 6px;letter-spacing:.04em}
+.navg a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--ink2);font-weight:500;cursor:pointer}
+.navg a:hover{background:var(--sunk)}
+.navg a.on{background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--ink)}
+.navg a.on svg{color:var(--accent)}
+.navg a .k{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.saved a{font-weight:400;color:var(--muted)}
+.vbox{margin-top:auto;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.seg i{height:14px;border-radius:2px;background:var(--sunk)}
+.seg i.f{background:var(--ink)}
+.seg i.h{background:linear-gradient(90deg,var(--ink) 80%,var(--sunk) 80%)}
+
+.main{display:flex;flex-direction:column;min-width:0}
+.top{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex:none}
+.crumb{display:flex;gap:8px;align-items:center;color:var(--muted)} .crumb b{color:var(--ink);font-weight:500}
+.tools{display:flex;gap:10px;align-items:center}
+.search{display:flex;align-items:center;gap:8px;width:300px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--faint)}
+.kbd{margin-left:auto;font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 8px;border-radius:4px;background:var(--sunk);color:var(--ink2)}
+.badge.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.content{flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:20px;min-height:0}
+h1{font-size:24px;font-weight:600;letter-spacing:-.015em}
+.sub{color:var(--muted);margin-top:4px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ph h3{font-size:14px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;font-weight:500;white-space:nowrap}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.sec{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ink{background:var(--ink);color:#fff}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok)} .st.warn{color:var(--warn)} .st.bad{color:var(--bad)}
+.segc{display:inline-flex;background:var(--sunk);border-radius:7px;padding:3px;gap:2px}
+.segc span{padding:5px 10px;border-radius:5px;color:var(--muted);font-weight:500;font-size:13px;cursor:pointer}
+.segc span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sel{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:13px;color:var(--ink2)}
+.sel b{font-weight:500;color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:var(--muted);font-weight:500}
+.inp{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--surface)}
+.inp .u{margin-left:auto;color:var(--faint);font-family:var(--mono);font-size:12px}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-size:13px;text-align:right} th.n{text-align:right}
+tbody tr:hover{background:#FAFAF8}
+tr.selrow{background:var(--accentSoft)!important;box-shadow:inset 3px 0 0 var(--accent)}
+.nm{font-weight:500} .ar{font-size:12px;color:var(--muted);margin-top:2px}
+
+.map{position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#EFEFEA}
+.map svg.art{position:absolute;inset:0;width:100%;height:100%}
+.mk{position:absolute;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--ink);border:2.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mk.ok{background:var(--ok)} .mk.warn{background:var(--warn)} .mk.bad{background:var(--bad)}
+.mk.big{width:22px;height:22px;background:var(--accent);border-width:3px;box-shadow:0 0 0 6px rgba(255,91,31,.18),0 2px 6px rgba(0,0,0,.25)}
+.mlabel{position:absolute;font-size:10px;letter-spacing:.12em;color:#A3A6A3;font-weight:500}
+.mctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.mctl b{width:30px;height:30px;display:grid;place-items:center;border-bottom:1px solid var(--line)} .mctl b:last-child{border:0}
+.legend{position:absolute;left:12px;bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;display:flex;gap:12px;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <button data-s="overview" class="on">01 Overview</button>
+  <button data-s="stations">02 Stations</button>
+  <button data-s="route">03 Route planner</button>
+  <button data-s="vehicle">04 Vehicle</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="zapf" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="mapart" viewBox="0 0 952 848" preserveAspectRatio="xMidYMid slice">
+    <rect width="952" height="848" fill="#EFEFEA"/>
+    <rect x="540" y="230" width="150" height="90" rx="40" fill="#E4E8DD"/><rect x="210" y="150" width="100" height="150" rx="44" fill="#E4E8DD"/><rect x="690" y="590" width="170" height="80" rx="38" fill="#E4E8DD"/>
+    <path d="M0 560 C120 600 220 690 320 760 C420 820 520 836 640 848 L0 848 Z" fill="#DDE3E3"/>
+    <g stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"><path d="M80 0 L180 560"/><path d="M520 0 L470 420"/><path d="M700 0 L760 848"/><path d="M0 380 L952 300"/><path d="M220 640 L952 720"/><path d="M860 0 L890 848"/><path d="M0 120 L952 90"/><path d="M380 0 L300 640"/><path d="M600 420 L952 560"/><path d="M0 470 L420 520"/></g>
+    <g fill="none" stroke-linecap="round"><g stroke="#E0DFD9" stroke-width="16"><path d="M120 470 C300 430 460 380 620 330 S860 220 952 180"/><path d="M300 0 C320 160 360 300 420 420 S560 680 700 848"/><path d="M0 250 C200 260 420 230 600 160 S820 60 952 40"/><path d="M640 848 C700 700 760 560 952 480"/></g>
+    <g stroke="#fff" stroke-width="11"><path d="M120 470 C300 430 460 380 620 330 S860 220 952 180"/><path d="M300 0 C320 160 360 300 420 420 S560 680 700 848"/><path d="M0 250 C200 260 420 230 600 160 S820 60 952 40"/><path d="M640 848 C700 700 760 560 952 480"/></g></g>
+  </symbol>
+</svg>
+
+<template id="sideT">
+  <aside class="side">
+    <div class="brand"><span class="m"><svg class="i" style="width:14px;height:14px"><use href="#zapf"/></svg></span>voltway</div>
+    <nav class="navg">
+      <a data-s="overview"><svg class="i"><use href="#grid"/></svg>Overview<span class="k">G O</span></a>
+      <a data-s="stations"><svg class="i"><use href="#pin"/></svg>Stations<span class="k">G S</span></a>
+      <a data-s="route"><svg class="i"><use href="#route"/></svg>Route planner<span class="k">G R</span></a>
+      <a data-s="vehicle"><svg class="i"><use href="#car"/></svg>Vehicle<span class="k">G V</span></a>
+    </nav>
+    <nav class="navg saved">
+      <div class="cap">SAVED TRIPS</div>
+      <a>Clifton → Hyderabad</a><a>DHA → Gulshan</a><a>Saddar → Airport</a>
+    </nav>
+    <div class="vbox">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">MG ZS EV</span><span class="faint" style="font-size:12px">CCS2</span></div>
+      <div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="h"></i><i></i><i></i></div>
+      <div style="display:flex;justify-content:space-between" class="mono"><span>78%</span><span class="muted">193 km</span></div>
+    </div>
+  </aside>
+</template>
+
+<!-- ================= 01 OVERVIEW ================= -->
+<section class="screen on" id="overview">
+  <div class="main">
+    <div class="top"><div class="crumb"><b>Overview</b></div><div class="tools"><span class="badge dot">Sample data · Karachi</span><div class="search"><svg class="i"><use href="#search"/></svg>Search stations, areas<span class="kbd">Ctrl K</span></div></div></div>
+    <div class="content">
+      <div><h1>Good evening, Arham</h1><p class="sub">Enough charge for city driving today. Two fast chargers are free within 5 km.</p></div>
+      <div class="panel" style="display:grid;grid-template-columns:repeat(4,1fr)">
+        <div style="padding:16px 18px;border-right:1px solid var(--line)"><div class="muted" style="font-size:12px">Battery</div><div class="mono" style="font-size:26px;margin:6px 0 10px">78<span class="faint" style="font-size:16px">%</span></div><div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="h"></i><i></i><i></i></div></div>
+        <div style="padding:16px 18px;border-right:1px solid var(--line)"><div class="muted" style="font-size:12px">Estimated range</div><div class="mono" style="font-size:26px;margin:6px 0 4px">193<span class="faint" style="font-size:16px"> km</span></div><div class="faint" style="font-size:12px">of 248 km full · 15% reserve kept</div></div>
+        <div style="padding:16px 18px;border-right:1px solid var(--line)"><div class="muted" style="font-size:12px">Stations within 10 km</div><div class="mono" style="font-size:26px;margin:6px 0 4px">12</div><div style="font-size:12px"><span class="st ok">8 free</span>&nbsp;&nbsp;<span class="st warn">3 busy</span>&nbsp;&nbsp;<span class="st bad">1 off</span></div></div>
+        <div style="padding:16px 18px"><div class="muted" style="font-size:12px">Avg. price nearby</div><div class="mono" style="font-size:26px;margin:6px 0 4px">82<span class="faint" style="font-size:16px"> Rs/kWh</span></div><div class="faint" style="font-size:12px">≈ Rs 3,350 for a full charge</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 400px;gap:20px;flex:1;min-height:0">
+        <div class="map">
+          <svg class="art"><use href="#mapart"/></svg>
+          <span class="mlabel" style="left:520px;top:110px">GULSHAN</span><span class="mlabel" style="left:250px;top:300px">SADDAR</span><span class="mlabel" style="left:120px;top:480px">CLIFTON</span><span class="mlabel" style="left:420px;top:520px">DHA</span>
+          <div style="position:absolute;left:200px;top:420px;width:180px;height:180px;margin:-90px;border-radius:50%;border:1px dashed #BDBDB6;background:rgba(22,24,26,.025)"></div>
+          <div class="mk" style="left:200px;top:420px;width:12px;height:12px"></div>
+          <div class="pins-o"></div>
+          <div class="mctl"><b><svg class="i"><use href="#plus"/></svg></b><b><svg class="i"><use href="#minus"/></svg></b><b><svg class="i"><use href="#cube"/></svg></b></div>
+          <div class="legend"><span class="st ok">Free</span><span class="st warn">Busy</span><span class="st bad">Offline</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:20px;min-height:0">
+          <div class="panel">
+            <div class="ph"><h3>Nearest stations</h3><a class="muted" style="font-size:13px">View all →</a></div>
+            <table class="near"><tbody></tbody></table>
+          </div>
+          <div class="panel" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+            <h3 style="font-size:14px;font-weight:600">Quick trip</h3>
+            <div class="inp"><span style="width:8px;height:8px;border-radius:50%;border:2px solid var(--ink)"></span>Current location</div>
+            <div class="inp faint"><span style="width:8px;height:8px;background:var(--accent);border-radius:2px"></span>Where to?</div>
+            <button class="btn ink">Check if I can make it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 STATIONS ================= -->
+<section class="screen" id="stations">
+  <div class="main">
+    <div class="top"><div class="crumb">Overview <span class="faint">/</span> <b>Stations</b></div><div class="tools"><span class="badge dot">Sample data · updated 5 min ago</span><div class="search"><svg class="i"><use href="#search"/></svg>Search stations, areas<span class="kbd">Ctrl K</span></div></div></div>
+    <div class="content" style="gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1>Stations</h1><p class="sub">42 in Karachi · 7 match your filters</p></div><button class="btn sec"><svg class="i"><use href="#plus"/></svg>Add station</button></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="segc"><span>All</span><span class="on">Available</span><span>Busy</span><span>Offline</span></div>
+        <span class="sel">Connector <b>CCS2</b><svg class="i"><use href="#chev"/></svg></span>
+        <span class="sel">Speed <b>50 kW+</b><svg class="i"><use href="#chev"/></svg></span>
+        <span class="sel">Price <b>Any</b><svg class="i"><use href="#chev"/></svg></span>
+        <span class="muted" style="margin-left:auto;font-size:13px">Clear filters</span>
+        <span class="sel">Sort <b>Nearest</b><svg class="i"><use href="#chev"/></svg></span>
+      </div>
+      <div style="display:grid;grid-template-columns:600px 1fr;gap:16px;flex:1;min-height:0">
+        <div class="panel" style="overflow:hidden">
+          <table class="list"><thead><tr><th>Station</th><th>Status</th><th>Plug</th><th class="n">kW</th><th class="n">Rs/kWh</th><th class="n">Dist.</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="map">
+          <svg class="art"><use href="#mapart"/></svg>
+          <span class="mlabel" style="left:420px;top:60px">GULSHAN</span><span class="mlabel" style="left:250px;top:200px">SADDAR</span><span class="mlabel" style="left:90px;top:380px">CLIFTON</span>
+          <div class="pins-s"></div>
+          <div class="mctl"><b><svg class="i"><use href="#plus"/></svg></b><b><svg class="i"><use href="#minus"/></svg></b><b><svg class="i"><use href="#cube"/></svg></b></div>
+          <div class="panel" style="position:absolute;left:12px;right:12px;bottom:12px;box-shadow:0 12px 32px rgba(22,24,26,.12)">
+            <div style="padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line)">
+              <div><div style="display:flex;gap:10px;align-items:center"><span style="font-weight:600;font-size:16px">VoltHub Clifton</span><span class="st ok">Available</span></div><div class="muted" style="margin-top:3px">Block 5, Clifton, Karachi · open 24 h</div></div>
+              <button class="muted"><svg class="i"><use href="#x"/></svg></button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr)">
+              <div style="padding:12px 18px;border-right:1px solid var(--line)"><div class="faint" style="font-size:12px">Connectors</div><div style="margin-top:4px;font-weight:500">CCS2, Type 2</div></div>
+              <div style="padding:12px 18px;border-right:1px solid var(--line)"><div class="faint" style="font-size:12px">Max power</div><div class="mono" style="margin-top:4px">60 kW DC</div></div>
+              <div style="padding:12px 18px;border-right:1px solid var(--line)"><div class="faint" style="font-size:12px">Price</div><div class="mono" style="margin-top:4px">Rs 85 /kWh</div></div>
+              <div style="padding:12px 18px"><div class="faint" style="font-size:12px">Bays free</div><div class="mono" style="margin-top:4px">3 / 4</div></div>
+            </div>
+            <div style="padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center">
+              <span class="muted" style="font-size:13px">2.4 km · ~8 min · 10% → 80% in ~35 min</span>
+              <span style="flex:1"></span>
+              <button class="btn sec"><svg class="i"><use href="#copy"/></svg>Copy address</button>
+              <button class="btn pri">Plan route here<svg class="i"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 ROUTE ================= -->
+<section class="screen" id="route">
+  <div class="main">
+    <div class="top"><div class="crumb">Overview <span class="faint">/</span> <b>Route planner</b></div><div class="tools"><span class="badge dot">Estimates · sample data</span><button class="btn sec" style="height:32px">Save trip</button></div></div>
+    <div class="content" style="flex-direction:row;gap:20px">
+      <div style="width:340px;flex:none;display:flex;flex-direction:column;gap:16px">
+        <div><h1>Route planner</h1><p class="sub">Stops are added when your range runs short.</p></div>
+        <div class="panel" style="padding:16px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="display:flex;flex-direction:column;gap:12px;flex:1">
+              <div class="field"><label>From</label><div class="inp"><span style="width:8px;height:8px;border-radius:50%;border:2px solid var(--ink)"></span>Clifton, Karachi</div></div>
+              <div class="field"><label>To</label><div class="inp"><span style="width:8px;height:8px;background:var(--accent);border-radius:2px"></span>Hyderabad, Sindh</div></div>
+            </div>
+            <button class="muted" style="margin-top:20px"><svg class="i"><use href="#swap"/></svg></button>
+          </div>
+          <div class="field">
+            <label style="display:flex;justify-content:space-between">Battery now <span class="mono" style="color:var(--ink)">45%</span></label>
+            <div style="position:relative;height:20px;margin-top:2px"><div style="position:absolute;top:8px;left:0;right:0;height:4px;border-radius:2px;background:var(--sunk)"></div><div style="position:absolute;top:8px;left:0;width:45%;height:4px;border-radius:2px;background:var(--ink)"></div><div style="position:absolute;left:15%;top:4px;width:1px;height:12px;background:var(--bad)"></div><div style="position:absolute;left:calc(45% - 9px);top:1px;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--ink)"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px" class="faint"><span>≈ 112 km usable</span><span style="color:var(--bad)">15% reserve</span></div>
+          </div>
+          <button class="btn ink">Plan route</button>
+        </div>
+        <div style="border-left:3px solid var(--warn);background:#FBF5E6;border-radius:0 6px 6px 0;padding:10px 12px;font-size:13px;line-height:1.45"><b style="font-weight:600">164 km is past your range.</b> Added 1 charging stop at km 78.</div>
+        <div class="panel">
+          <div class="ph"><h3>Itinerary</h3><span class="mono muted" style="font-size:12px">2h 35m · 164 km</span></div>
+          <div style="padding:6px 16px">
+            <div style="display:grid;grid-template-columns:52px 14px 1fr;gap:10px;padding:10px 0"><span class="mono faint" style="font-size:12px">0 km</span><span style="width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);margin-top:4px"></span><div><div class="nm">Clifton</div><div class="ar">Leave with 45%</div></div></div>
+            <div style="display:grid;grid-template-columns:52px 14px 1fr;gap:10px;padding:10px 0;border-top:1px dashed var(--line)"><span class="mono faint" style="font-size:12px">78 km</span><span style="width:12px;height:12px;border-radius:3px;background:var(--accent);margin-top:3px"></span><div><div class="nm">EV Plaza, Super Highway</div><div class="ar">Charge 28 min · 18% → 80% · Rs 1,830</div></div></div>
+            <div style="display:grid;grid-template-columns:52px 14px 1fr;gap:10px;padding:10px 0;border-top:1px dashed var(--line)"><span class="mono faint" style="font-size:12px">164 km</span><span style="width:10px;height:10px;border-radius:50%;background:var(--ink);margin-top:4px"></span><div><div class="nm">Hyderabad</div><div class="ar">Arrive with ~32%</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div class="map" style="flex:1;perspective:1400px;background:#E9E9E3">
+          <div style="position:absolute;inset:-60px -40px -20px;transform:rotateX(32deg) scale(1.05);transform-origin:50% 70%">
+            <svg class="art"><use href="#mapart"/></svg>
+            <svg viewBox="0 0 952 848" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" fill="none" stroke-linecap="round">
+              <path d="M190 640 C260 600 300 520 380 470 S520 380 560 330 S700 200 760 150 S860 80 900 60" stroke="rgba(22,24,26,.12)" stroke-width="16"/>
+              <path d="M190 640 C260 600 300 520 380 470 S520 380 560 330 S700 200 760 150 S860 80 900 60" stroke="#16181A" stroke-width="5"/>
+              <circle cx="190" cy="640" r="9" fill="#fff" stroke="#16181A" stroke-width="4"/>
+              <rect x="548" y="318" width="24" height="24" rx="5" fill="#FF5B1F" stroke="#fff" stroke-width="3"/>
+              <circle cx="900" cy="60" r="9" fill="#16181A" stroke="#fff" stroke-width="3"/>
+              <circle cx="680" cy="230" r="6" fill="#D9443A" stroke="#fff" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="panel" style="position:absolute;left:12px;top:12px;padding:8px 12px;font-size:12px">3D view · drag to rotate</div>
+          <div class="mctl"><b><svg class="i"><use href="#plus"/></svg></b><b><svg class="i"><use href="#minus"/></svg></b><b style="color:var(--accent)"><svg class="i"><use href="#cube"/></svg></b></div>
+          <div class="legend"><span>● Route</span><span style="color:var(--accent)">■ Charge stop</span><span style="color:var(--bad)">● Range limit without stop</span></div>
+        </div>
+        <div class="panel" style="height:230px;display:flex;flex-direction:column">
+          <div class="ph" style="padding:12px 16px"><h3>Battery along the route</h3><span class="muted" style="font-size:12px"><span style="display:inline-block;width:14px;border-top:2px solid var(--ink);vertical-align:middle"></span> with stop &nbsp; <span style="display:inline-block;width:14px;border-top:2px dashed var(--bad);vertical-align:middle"></span> without</span></div>
+          <svg viewBox="0 0 860 170" style="flex:1;width:100%;font-family:var(--mono)">
+            <rect x="40" y="128" width="800" height="18" fill="rgba(217,68,58,.06)"/>
+            <g stroke="#E6E5E0"><line x1="40" y1="20" x2="840" y2="20"/><line x1="40" y1="56" x2="840" y2="56"/><line x1="40" y1="92" x2="840" y2="92"/><line x1="40" y1="146" x2="840" y2="146"/></g>
+            <g font-size="10" fill="#9A9D9F"><text x="30" y="24" text-anchor="end">100</text><text x="30" y="60" text-anchor="end">75</text><text x="30" y="96" text-anchor="end">50</text><text x="30" y="132" text-anchor="end">15</text><text x="40" y="162">0 km</text><text x="420" y="162">78</text><text x="840" y="162" text-anchor="end">164 km</text></g>
+            <path d="M40 99 L586 146" stroke="#D9443A" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+            <rect x="414" y="43" width="24" height="98" fill="rgba(255,91,31,.1)"/>
+            <path d="M40 99 L420 138 L432 49 L840 117" stroke="#16181A" stroke-width="2" fill="none" stroke-linejoin="round"/>
+            <circle cx="840" cy="117" r="4" fill="#16181A"/><text x="832" y="108" font-size="11" fill="#16181A" text-anchor="end">32%</text>
+            <text x="444" y="46" font-size="11" fill="#FF5B1F">80%</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 VEHICLE ================= -->
+<section class="screen" id="vehicle">
+  <div class="main">
+    <div class="top"><div class="crumb">Overview <span class="faint">/</span> <b>Vehicle</b></div><div class="tools"><span class="badge">Used for range and filters</span></div></div>
+    <div class="content" style="flex-direction:row;gap:28px">
+      <div style="flex:1;max-width:780px;display:flex;flex-direction:column;gap:20px">
+        <div><h1>Vehicle</h1><p class="sub">These values drive every range estimate in the app.</p></div>
+        <div class="panel">
+          <div style="display:grid;grid-template-columns:220px 1fr;gap:24px;padding:20px;border-bottom:1px solid var(--line)"><div><div class="nm">Car</div><div class="ar">Shown in the sidebar.</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Name</label><div class="inp">MG ZS EV</div></div><div class="field"><label>Year</label><div class="inp mono">2023</div></div></div></div>
+          <div style="display:grid;grid-template-columns:220px 1fr;gap:24px;padding:20px;border-bottom:1px solid var(--line)"><div><div class="nm">Connector</div><div class="ar">Stations without it are hidden.</div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <label class="inp" style="box-shadow:0 0 0 1px var(--ink);border-color:var(--ink)"><span style="width:14px;height:14px;border-radius:50%;border:4px solid var(--ink)"></span>CCS2<span class="u">DC fast</span></label>
+              <label class="inp"><span style="width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line2)"></span>Type 2<span class="u">AC</span></label>
+              <label class="inp"><span style="width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line2)"></span>CHAdeMO<span class="u">DC</span></label>
+              <label class="inp"><span style="width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line2)"></span>GB/T<span class="u">DC</span></label>
+            </div></div>
+          <div style="display:grid;grid-template-columns:220px 1fr;gap:24px;padding:20px;border-bottom:1px solid var(--line)"><div><div class="nm">Battery &amp; range</div><div class="ar">From your car’s spec sheet.</div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px"><div class="field"><label>Full range</label><div class="inp mono">248<span class="u">km</span></div></div><div class="field"><label>Capacity</label><div class="inp mono">51<span class="u">kWh</span></div></div><div class="field"><label>Charge now</label><div class="inp mono">78<span class="u">%</span></div></div></div></div>
+          <div style="display:grid;grid-template-columns:220px 1fr;gap:24px;padding:20px"><div><div class="nm">Planning</div><div class="ar">How careful the planner should be.</div></div><div style="display:flex;flex-direction:column;gap:14px"><div class="field"><label>Preferred speed</label><div class="segc" style="align-self:flex-start"><span>Any</span><span class="on">Fast 50 kW+</span><span>Ultra 150 kW+</span></div></div><div class="field"><label>Keep in reserve</label><div class="segc" style="align-self:flex-start"><span>10%</span><span class="on">15%</span><span>20%</span><span>25%</span></div></div></div></div>
+        </div>
+        <div class="panel" style="display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;box-shadow:0 8px 24px rgba(22,24,26,.08)"><span style="width:8px;height:8px;border-radius:50%;background:var(--warn)"></span><span>Unsaved changes · full range 240 → 248 km</span><span style="flex:1"></span><button class="btn sec">Discard</button><button class="btn pri">Save changes</button></div>
+      </div>
+      <div style="width:300px;display:flex;flex-direction:column;gap:16px;padding-top:62px">
+        <div class="panel" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+          <div class="muted" style="font-size:12px">Range right now</div>
+          <div class="mono" style="font-size:40px;line-height:1">193<span class="faint" style="font-size:18px"> km</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+            <div><div style="display:flex;justify-content:space-between"><span class="muted">Now</span><span class="mono">193</span></div><div style="height:4px;background:var(--sunk);border-radius:2px;margin-top:4px"><div style="width:78%;height:100%;background:var(--ink);border-radius:2px"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between"><span class="muted">Full</span><span class="mono">248</span></div><div style="height:4px;background:var(--sunk);border-radius:2px;margin-top:4px"><div style="width:100%;height:100%;background:var(--line2);border-radius:2px"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between"><span class="muted">Reserve</span><span class="mono" style="color:var(--bad)">37</span></div><div style="height:4px;background:var(--sunk);border-radius:2px;margin-top:4px"><div style="width:15%;height:100%;background:var(--bad);border-radius:2px"></div></div></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--muted);line-height:1.5;padding:0 4px"><svg class="i" style="margin-top:2px"><use href="#info"/></svg>Real range drops with AC, speed and traffic. Treat these as estimates.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const S=[
+ {n:'VoltHub Clifton',a:'Block 5, Clifton',s:'ok',t:'Available',p:'CCS2',kw:60,pr:85,d:2.4,x:150,y:440},
+ {n:'GreenCharge DHA 6',a:'Khayaban-e-Ittehad',s:'warn',t:'Busy',p:'CCS2',kw:120,pr:92,d:4.1,x:330,y:560},
+ {n:'Faisal Fast Charge',a:'Shahrah-e-Faisal',s:'ok',t:'Available',p:'CCS2',kw:50,pr:78,d:6.8,x:470,y:330},
+ {n:'Gulshan EV Point',a:'Block 13-D, Gulshan',s:'ok',t:'Available',p:'CCS2',kw:60,pr:80,d:9.2,x:560,y:150},
+ {n:'Tariq Road Charge',a:'PECHS Block 2',s:'bad',t:'Offline',p:'Type 2',kw:22,pr:70,d:7.5,x:380,y:260},
+ {n:'Saddar Hub',a:'Zaibunnisa St',s:'ok',t:'Available',p:'CCS2',kw:60,pr:84,d:5.3,x:260,y:330},
+ {n:'Korangi Depot',a:'Korangi Ind. Area',s:'warn',t:'Busy',p:'CCS2',kw:150,pr:95,d:11.0,x:640,y:600}];
+const row=(r,full,sel)=>`<tr class="${sel?'selrow':''}"><td><div class="nm">${r.n}</div><div class="ar">${r.a}</div></td><td><span class="st ${r.s}">${r.t}</span></td>${full?`<td>${r.p}</td><td class="n">${r.kw}</td><td class="n">${r.pr}</td>`:''}<td class="n">${r.d.toFixed(1)} km</td></tr>`;
+const byD=[...S].sort((a,b)=>a.d-b.d);
+document.querySelector('.near tbody').innerHTML=byD.slice(0,4).map(r=>row(r,false)).join('');
+document.querySelector('.list tbody').innerHTML=byD.map((r,i)=>row(r,true,i===0)).join('');
+const mk=(r,big)=>`<div class="mk ${big?'big':r.s}" style="left:${r.x}px;top:${r.y}px"></div>`;
+document.querySelector('.pins-o').innerHTML=S.map(r=>mk(r)).join('');
+document.querySelector('.pins-s').innerHTML=S.map((r,i)=>mk({...r,x:r.x-40,y:r.y-110},i===0)).join('');
+const tpl=document.getElementById('sideT');
+document.querySelectorAll('.screen').forEach(s=>{s.prepend(tpl.content.cloneNode(true)); s.querySelector(`.navg a[data-s="${s.id}"]`).classList.add('on');});
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('.switcher button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-s]'); if(t) show(t.dataset.s);});
+</script>
+</body>
+</html>
