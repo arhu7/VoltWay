@@ -5,7 +5,7 @@ It lets you find charging stations around Karachi and plan a trip with charging 
 
 > Station data is **fictional sample data**. Availability is simulated.
 
-The approved UI design (four screens) is in [`docs/design-preview.html`](docs/design-preview.html). Open it in a browser.
+The full project report is in [`REPORT.md`](REPORT.md). The approved UI design (four screens) is in [`docs/design-preview.html`](docs/design-preview.html). Open it in a browser.
 
 ## Run it
 
